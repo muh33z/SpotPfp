@@ -1,0 +1,128 @@
+.downloader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    width: 100%;
+    min-height: 100vh;
+    gap: 3rem;
+}
+
+h1 {
+    font-family: var(--font-savate);
+    font-size: 3rem;
+    text-align: center;
+}
+
+.download-container {
+    width: 100%;
+    max-width: 600px;
+    padding: 0 20px;
+}
+
+.search-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    width: 100%;
+    padding: 18px 24px;
+    font-size: 1rem;
+    font-family: var(--font-satoshi);
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50px;
+    color: var(--white);
+    outline: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.search-input::placeholder {
+    color: var(--spotify-gray);
+}
+
+.search-input:focus {
+    border-color: var(--spotify-green);
+    box-shadow: 0 0 20px rgba(29, 185, 84, 0.4),
+                0 0 40px rgba(29, 185, 84, 0.2);
+}
+
+.submit-arrow {
+    position: absolute;
+    right: 8px;
+    background: var(--spotify-green);
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+    color: var(--white);
+    font-size: 1.2rem;
+}
+
+.submit-arrow.show {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: all;
+}
+
+.submit-arrow:hover {
+    background: var(--spotify-green-hover);
+    transform: scale(1.05);
+}
+
+.submit-arrow:active {
+    transform: scale(0.95);
+}
+
+.loader-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 200px;
+}
+
+.loader-video {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2rem;
+    }
+
+    .download-container {
+        max-width: 100%;
+    }
+
+    .search-input {
+        padding: 16px 20px;
+        font-size: 0.95rem;
+    }
+
+    .submit-arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .loader-video {
+        width: 120px;
+        height: 120px;
+    }
+}
