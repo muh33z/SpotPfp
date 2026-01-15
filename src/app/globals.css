@@ -21,6 +21,9 @@
     --carbon-black: #212121;
     --white: #FFFFFF;
     --spotify-gray: #B3B3B3;
+
+    --font-savate: 'Savate', sans-serif;
+    --font-satoshi: 'Satoshi', sans-serif;
 }
 
 * {
