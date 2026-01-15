@@ -1,0 +1,30 @@
+@font-face {
+    font-family: 'Savate';
+    src: url(../../public/fonts/Savate-MediumItalic.ttf) format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url(../../public/fonts/Satoshi-Regular.woff2) format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --spotify-green: #1DB954;
+    --spotify-green-hover: #1ED760;
+    --spotify-black: #121212;
+    --carbon-black: #212121;
+    --white: #FFFFFF;
+    --spotify-gray: #B3B3B3;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
