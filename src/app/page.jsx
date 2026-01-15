@@ -1,10 +1,10 @@
-import Image from "next/image";
-import styles from "./page.css";
+import styles from "./page.css"
+import Navbar from "@/components/Navbar"
 
 export default function Home() {
   return (
-    <div>
-      SpotPfp
-    </div>
+    <main>
+      <Navbar />
+    </main>
   );
 }

@@ -1,0 +1,61 @@
+.primary-btn {
+    width: 100px;
+    height: 40px;
+    border-radius: 40px;
+    border: 1px solid var(--spotify-gray);
+    background-color: var(--spotify-black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+    overflow: hidden;
+}
+
+.icon-container {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(to bottom, var(--spotify-green), var(--spotify-green-hover));
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 2;
+    transition-duration: 0.3s;
+}
+
+.icon-container > * {
+    border-radius: 1px;
+    color: var(--white);
+}
+
+.text {
+    height: 100%;
+    width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    z-index: 1;
+    transition-duration: 0.3s;
+    font-size: 1.04em;
+    font-family: var(--font-savate);
+}
+
+.primary-btn:hover .icon-container {
+    width: 90px;
+    transition-duration: 0.3s;
+}
+
+.primary-btn:hover .text {
+    transform: translate(10px);
+    width: 0;
+    font-size: 0;
+    transition-duration: 0.3s;
+}
+
+.primary-btn:active {
+    transform: scale(0.95);
+    transition-duration: 0.3s;
+}
