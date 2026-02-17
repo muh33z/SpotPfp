@@ -1,5 +1,6 @@
 import "./globals.css";
 import StructuredData from "@/components/StructuredData";
+import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 
 export const metadata = {
   title: {
@@ -73,6 +74,7 @@ export default function RootLayout({ children }) {
         <StructuredData />
       </head>
       <body>
+        <ServiceWorkerRegistration />
         {children}
       </body>
     </html>
