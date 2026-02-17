@@ -25,7 +25,8 @@
 }
 
 .navbar_right {
-    cursor: pointer;
+    display: flex;
+    align-items: center;
 }
 
 .navbar_logo > img {
