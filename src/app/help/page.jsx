@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar"
 import Help from "@/components/Help"
+import Footer from "@/components/Footer"
 
 export const metadata = {
   title: "Help - How to Download Spotify Album Art",
@@ -19,6 +20,7 @@ export default function HelpPage() {
     <main>
       <Navbar />
       <Help />
+      <Footer />
     </main>
   )
 }
