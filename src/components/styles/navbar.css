@@ -24,6 +24,10 @@
     align-items: center;
 }
 
+.navbar_right {
+    cursor: pointer;
+}
+
 .navbar_logo > img {
     width: 60px;
     height: 60px;

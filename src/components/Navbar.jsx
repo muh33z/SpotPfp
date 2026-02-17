@@ -2,7 +2,7 @@ import './styles/navbar.css'
 import Button from './Button'
 import { MdQuestionMark } from "react-icons/md"
 
-export default function Navbar() {
+export default function Navbar({ onHelpClick }) {
     return (
         <nav id='navbar'>
             <div className='navbar_left'>
@@ -15,7 +15,9 @@ export default function Navbar() {
             </div>
 
             <div className='navbar_right'>
-                <Button text={'Help'} icon={<MdQuestionMark />} />
+                <div onClick={onHelpClick}>
+                    <Button text={'Help'} icon={<MdQuestionMark />} />
+                </div>
             </div>
         </nav>
     )
