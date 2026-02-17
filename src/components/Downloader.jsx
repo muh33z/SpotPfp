@@ -144,7 +144,7 @@ export default function Downloader() {
                                 onClick={handleDownload}
                                 className='download-btn primary'
                             >
-                                Download High Quality
+                                Download Track Art
                             </button>
                             <button onClick={() => { setTrackData(null); setTrackUrl('') }} className='download-btn secondary'>
                                 Search Another
