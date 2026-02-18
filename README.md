@@ -23,9 +23,12 @@ Then, create a `.env.local` file with your Spotify API credentials:
 ```
 SPOTIFY_CLIENT_ID=your_client_id_here
 SPOTIFY_CLIENT_SECRET=your_client_secret_here
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
 ```
 
-Get your credentials from [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+Get your Spotify credentials from [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+
+Get your Google Analytics ID from [Google Analytics](https://analytics.google.com/) (optional, for production analytics)
 
 Run the development server:
 
@@ -47,6 +50,21 @@ Before deploying, create the following images and place them in `/public`:
 - **Styling:** Custom CSS
 - **API:** Spotify Web API
 - **Icons:** React Icons
+
+## Analytics
+
+This project includes Google Analytics (GA4) support for tracking site usage and visitor data:
+
+- Analytics only run in production (not during development)
+- Set `NEXT_PUBLIC_GA_ID` in your `.env.local` file with your GA4 Measurement ID
+- Track page views, user behavior, and site performance
+- Get your GA4 Measurement ID from [Google Analytics](https://analytics.google.com/)
+
+To set up:
+1. Create a GA4 property at [Google Analytics](https://analytics.google.com/)
+2. Copy your Measurement ID (format: G-XXXXXXXXXX)
+3. Add it to your `.env.local` file
+4. Deploy to production or set `NODE_ENV=production`
 
 ## Deploy on Vercel
 
