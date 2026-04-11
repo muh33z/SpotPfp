@@ -2,24 +2,17 @@ import { NextResponse } from 'next/server'
 
 export async function POST(request) {
     try {
-        const { trackUrl } = await request.json()
+        const body = await request.json()
+        const query = body.query || body.trackUrl
 
-        // Validate the Spotify URL
-        if (!trackUrl) {
+        if (!query) {
             return NextResponse.json(
-                { error: 'Track URL is required' },
+                { error: 'Search query or URL is required' },
                 { status: 400 }
             )
         }
 
-        // Extract track ID from Spotify URL
-        const trackId = extractTrackId(trackUrl)
-        if (!trackId) {
-            return NextResponse.json(
-                { error: 'Invalid Spotify track URL' },
-                { status: 400 }
-            )
-        }
+        const trackId = extractTrackId(query)
 
         // Get Spotify access token
         const accessToken = await getSpotifyAccessToken()
@@ -30,34 +23,65 @@ export async function POST(request) {
             )
         }
 
-        // Fetch track data from Spotify
-        const trackData = await fetchTrackData(trackId, accessToken)
-        if (!trackData) {
-            return NextResponse.json(
-                { error: 'Track not found' },
-                { status: 404 }
-            )
-        }
-
-        // Extract album art and metadata
-        const albumArt = trackData.album.images[0]?.url // Highest resolution
-        const albumArtMedium = trackData.album.images[1]?.url
-        const albumArtSmall = trackData.album.images[2]?.url
-
-        return NextResponse.json({
-            success: true,
-            data: {
-                trackName: trackData.name,
-                artistName: trackData.artists.map(artist => artist.name).join(', '),
-                albumName: trackData.album.name,
-                albumArt: {
-                    large: albumArt,
-                    medium: albumArtMedium,
-                    small: albumArtSmall,
-                },
-                releaseDate: trackData.album.release_date,
+        if (trackId) {
+            // Fetch track data from Spotify
+            const trackData = await fetchTrackData(trackId, accessToken)
+            if (!trackData) {
+                return NextResponse.json(
+                    { error: 'Track not found' },
+                    { status: 404 }
+                )
             }
-        })
+
+            // Extract album art and metadata
+            const albumArt = trackData?.album?.images?.[0]?.url || ''
+            const albumArtMedium = trackData?.album?.images?.[1]?.url || ''
+            const albumArtSmall = trackData?.album?.images?.[2]?.url || ''
+
+            return NextResponse.json({
+                success: true,
+                type: 'single',
+                data: {
+                    trackName: trackData?.name || 'Unknown Track',
+                    artistName: trackData?.artists?.map(artist => artist.name).join(', ') || 'Unknown Artist',
+                    albumName: trackData?.album?.name || '',
+                    albumArt: {
+                        large: albumArt,
+                        medium: albumArtMedium,
+                        small: albumArtSmall,
+                    },
+                    releaseDate: trackData?.album?.release_date || '',
+                }
+            })
+        } else {
+            // Search track data from Spotify
+            const searchResults = await searchSpotifyTracks(query, accessToken)
+            if (!searchResults || searchResults.length === 0) {
+                return NextResponse.json(
+                    { error: 'No tracks found matching your search' },
+                    { status: 404 }
+                )
+            }
+
+            const formattedResults = searchResults.map(track => ({
+                id: track?.id,
+                trackName: track?.name || 'Unknown',
+                artistName: track?.artists?.map(artist => artist.name).join(', ') || 'Unknown Artist',
+                albumName: track?.album?.name || '',
+                albumArt: {
+                    large: track?.album?.images?.[0]?.url || '',
+                    medium: track?.album?.images?.[1]?.url || '',
+                    small: track?.album?.images?.[2]?.url || '',
+                },
+                releaseDate: track?.album?.release_date || '',
+            }))
+
+            return NextResponse.json({
+                success: true,
+                type: 'list',
+                data: formattedResults
+            })
+        }
 
     } catch (error) {
         console.error('Spotify API Error:', error)
@@ -146,6 +170,29 @@ async function fetchTrackData(trackId, accessToken) {
 
     } catch (error) {
         console.error('Error fetching track data:', error)
+        return null
+    }
+}
+
+// Search track data from Spotify API
+async function searchSpotifyTracks(query, accessToken) {
+    try {
+        const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=5`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`
+            }
+        })
+
+        if (!response.ok) {
+            console.error('Failed to search tracks:', response.statusText)
+            return null
+        }
+
+        const data = await response.json()
+        return data.tracks?.items || []
+
+    } catch (error) {
+        console.error('Error searching tracks:', error)
         return null
     }
 }

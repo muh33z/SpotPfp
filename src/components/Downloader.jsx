@@ -5,18 +5,20 @@ import { TbLocationSearch } from "react-icons/tb"
 import './styles/downloader.css'
 
 export default function Downloader() {
-    const [trackUrl, setTrackUrl] = useState('')
+    const [searchQuery, setSearchQuery] = useState('')
+    const [searchResults, setSearchResults] = useState([])
     const [isLoading, setIsLoading] = useState(false)
     const [trackData, setTrackData] = useState(null)
     const [error, setError] = useState('')
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        if (!trackUrl.trim()) return
+        if (!searchQuery.trim()) return
 
         setIsLoading(true)
         setError('')
         setTrackData(null)
+        setSearchResults([])
 
         try {
             const response = await fetch('/api/spotify', {
@@ -24,7 +26,7 @@ export default function Downloader() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ trackUrl: trackUrl.trim() })
+                body: JSON.stringify({ query: searchQuery.trim() })
             })
 
             const result = await response.json()
@@ -36,7 +38,11 @@ export default function Downloader() {
             }
 
             if (result.success) {
-                setTrackData(result.data)
+                if (result.type === 'list' || Array.isArray(result.data)) {
+                    setSearchResults(result.data)
+                } else {
+                    setTrackData(result.data)
+                }
             }
         } catch (err) {
             setError('Network error. Please try again.')
@@ -52,8 +58,14 @@ export default function Downloader() {
         }
     }
 
+    const handleSelectTrack = (track) => {
+        setTrackData(track)
+        setSearchResults([])
+        setSearchQuery('')
+    }
+
     const handleDownload = async () => {
-        if (!trackData) return
+        if (!trackData || !trackData.albumArt || !trackData.albumArt.large) return
 
         try {
             // Fetch the image as a blob to bypass CORS restrictions
@@ -66,7 +78,7 @@ export default function Downloader() {
             // Create a temporary anchor element and trigger download
             const link = document.createElement('a')
             link.href = blobUrl
-            link.download = `${trackData.trackName} - ${trackData.artistName}.jpg`
+            link.download = `${trackData.trackName || 'track'} - ${trackData.artistName || 'artist'}.jpg`
             document.body.appendChild(link)
             link.click()
             
@@ -87,23 +99,43 @@ export default function Downloader() {
 
             <div className='download-container'>
                 {!trackData && !isLoading && (
-                    <div className='search-wrapper'>
-                        <input
-                            type='text'
-                            className='search-input'
-                            placeholder='Paste Spotify track link here...'
-                            value={trackUrl}
-                            onChange={(e) => setTrackUrl(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                        />
-                        <button
-                            className={`submit-arrow ${trackUrl.trim() ? 'show' : ''}`}
-                            onClick={handleSubmit}
-                            aria-label='Submit search'
-                        >
-                            <TbLocationSearch />
-                        </button>
-                    </div>
+                    <>
+                        <div className='search-wrapper'>
+                            <input
+                                type='text'
+                                className='search-input'
+                                placeholder='Paste Spotify track link or search song name...'
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                            />
+                            <button
+                                className={`submit-arrow ${searchQuery.trim() ? 'show' : ''}`}
+                                onClick={handleSubmit}
+                                aria-label='Submit search'
+                            >
+                                <TbLocationSearch />
+                            </button>
+                        </div>
+
+                        {searchResults.length > 0 && (
+                            <div className='search-results'>
+                                {searchResults.map((track, index) => (
+                                    <div 
+                                        key={track?.id || index} 
+                                        className='search-result-item'
+                                        onClick={() => handleSelectTrack(track)}
+                                    >
+                                        <img src={track?.albumArt?.small || track?.albumArt?.medium || track?.albumArt?.large} alt={`${track?.trackName || 'track'} album art`} className='search-result-img' />
+                                        <div className='search-result-info'>
+                                            <h3>{track?.trackName}</h3>
+                                            <p>{track?.artistName}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </>
                 )}
 
                 {isLoading && (
@@ -123,21 +155,21 @@ export default function Downloader() {
                 {error && (
                     <div className='error-message'>
                         <p>{error}</p>
-                        <button onClick={() => { setError(''); setTrackUrl('') }} className='retry-btn'>
+                        <button onClick={() => { setError(''); setSearchQuery('') }} className='retry-btn'>
                             Try Again
                         </button>
                     </div>
                 )}
 
-                {trackData && (
+                {trackData && !Array.isArray(trackData) && (
                     <div className='result-container'>
                         <div className='album-art-preview'>
-                            <img src={trackData.albumArt.large} alt={`${trackData.trackName} album art`} />
+                            <img src={trackData?.albumArt?.large} alt={`${trackData?.trackName} album art`} />
                         </div>
                         <div className='track-info'>
-                            <h2>{trackData.trackName}</h2>
-                            <p className='artist'>{trackData.artistName}</p>
-                            <p className='album'>{trackData.albumName}</p>
+                            <h2>{trackData?.trackName}</h2>
+                            <p className='artist'>{trackData?.artistName}</p>
+                            <p className='album'>{trackData?.albumName}</p>
                         </div>
                         <div className='download-buttons'>
                             <button 
@@ -146,7 +178,7 @@ export default function Downloader() {
                             >
                                 Download Track Art
                             </button>
-                            <button onClick={() => { setTrackData(null); setTrackUrl('') }} className='download-btn secondary'>
+                            <button onClick={() => { setTrackData(null); setSearchQuery(''); setSearchResults([]); }} className='download-btn secondary'>
                                 Search Another
                             </button>
                         </div>
