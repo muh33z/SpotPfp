@@ -5,16 +5,26 @@ import { useEffect } from 'react'
 export default function ServiceWorkerRegistration() {
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker
-          .register('/sw.js')
-          .then((registration) => {
-            console.log('Service Worker registered:', registration.scope)
+      // Unregister any active service workers
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (let registration of registrations) {
+          registration.unregister().then((success) => {
+            if (success) {
+              console.log('Service worker explicitly unregistered.')
+            }
           })
-          .catch((error) => {
-            console.log('Service Worker registration failed:', error)
-          })
+        }
       })
+
+      // Clear all caches tied to the origin to force a fresh slate
+      if ('caches' in window) {
+        caches.keys().then((names) => {
+          for (let name of names) {
+            caches.delete(name)
+            console.log(`Deleted cache: ${name}`)
+          }
+        })
+      }
     }
   }, [])
 
